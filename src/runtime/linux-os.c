@@ -254,6 +254,12 @@ int os_preinit(char *argv[], char *envp[])
                 setenv("SBCL_IS_RESTARTING", "T", 1);
                 runtime[i] = '\0';
                 execv(runtime, argv);
+            } else {
+                /* if /proc isn't available (like in chroot builds, like mock),
+                 * try using execvp with argv[0] instead */
+                environ = envp;
+                setenv("SBCL_IS_RESTARTING", "T", 1);
+                execvp(argv[0], argv);
             }
         }
         /* Either changing the personality or execve() failed.
